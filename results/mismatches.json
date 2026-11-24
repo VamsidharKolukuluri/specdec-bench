@@ -1,0 +1,743 @@
+[
+  {
+    "method": "adaptive",
+    "question_id": 93,
+    "category": "multi_turn",
+    "diverge_at": 18,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 803,
+    "method_tok": 311,
+    "teacher_forced_top2": [
+      803,
+      311
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 30.96875,
+    "method_logit": 30.953125,
+    "argmax_1tok_path": 803,
+    "argmax_5tok_path": 803
+  },
+  {
+    "method": "adaptive",
+    "question_id": 544,
+    "category": "rag",
+    "diverge_at": 112,
+    "baseline_len": 147,
+    "method_len": 162,
+    "baseline_tok": 9521,
+    "method_tok": 3728,
+    "teacher_forced_top2": [
+      9521,
+      3728
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 23.53125,
+    "method_logit": 23.515625,
+    "argmax_1tok_path": 9521,
+    "argmax_5tok_path": 9521
+  },
+  {
+    "method": "draft-k2",
+    "question_id": 93,
+    "category": "multi_turn",
+    "diverge_at": 18,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 803,
+    "method_tok": 311,
+    "teacher_forced_top2": [
+      803,
+      311
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 30.96875,
+    "method_logit": 30.953125,
+    "argmax_1tok_path": 803,
+    "argmax_5tok_path": 803
+  },
+  {
+    "method": "draft-k2",
+    "question_id": 544,
+    "category": "rag",
+    "diverge_at": 112,
+    "baseline_len": 147,
+    "method_len": 162,
+    "baseline_tok": 9521,
+    "method_tok": 3728,
+    "teacher_forced_top2": [
+      9521,
+      3728
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 23.53125,
+    "method_logit": 23.515625,
+    "argmax_1tok_path": 9521,
+    "argmax_5tok_path": 9521
+  },
+  {
+    "method": "draft-k4",
+    "question_id": 126,
+    "category": "multi_turn",
+    "diverge_at": 92,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 16658,
+    "method_tok": 22553,
+    "teacher_forced_top2": [
+      22553,
+      16658
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 25.78125,
+    "method_logit": 25.796875,
+    "argmax_1tok_path": 16658,
+    "argmax_5tok_path": 16658
+  },
+  {
+    "method": "draft-k4",
+    "question_id": 93,
+    "category": "multi_turn",
+    "diverge_at": 18,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 803,
+    "method_tok": 311,
+    "teacher_forced_top2": [
+      803,
+      311
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 30.96875,
+    "method_logit": 30.953125,
+    "argmax_1tok_path": 803,
+    "argmax_5tok_path": 803
+  },
+  {
+    "method": "draft-k4",
+    "question_id": 218,
+    "category": "translation",
+    "diverge_at": 37,
+    "baseline_len": 39,
+    "method_len": 39,
+    "baseline_tok": 14758,
+    "method_tok": 6042,
+    "teacher_forced_top2": [
+      14758,
+      6042
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 23.921875,
+    "method_logit": 23.90625,
+    "argmax_1tok_path": 14758,
+    "argmax_5tok_path": 6042
+  },
+  {
+    "method": "draft-k4",
+    "question_id": 282,
+    "category": "summarization",
+    "diverge_at": 90,
+    "baseline_len": 209,
+    "method_len": 209,
+    "baseline_tok": 10457,
+    "method_tok": 1730,
+    "teacher_forced_top2": [
+      10457,
+      1730
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 25.0,
+    "method_logit": 24.984375,
+    "argmax_1tok_path": 10457,
+    "argmax_5tok_path": 10457
+  },
+  {
+    "method": "draft-k4",
+    "question_id": 348,
+    "category": "qa",
+    "diverge_at": 23,
+    "baseline_len": 43,
+    "method_len": 75,
+    "baseline_tok": 220,
+    "method_tok": 22375,
+    "teacher_forced_top2": [
+      220,
+      22375
+    ],
+    "top2_logit_gap": 0.0,
+    "baseline_logit": 25.671875,
+    "method_logit": 25.671875,
+    "argmax_1tok_path": 220,
+    "argmax_5tok_path": 220
+  },
+  {
+    "method": "draft-k4",
+    "question_id": 390,
+    "category": "qa",
+    "diverge_at": 117,
+    "baseline_len": 244,
+    "method_len": 222,
+    "baseline_tok": 5066,
+    "method_tok": 49,
+    "teacher_forced_top2": [
+      5066,
+      49
+    ],
+    "top2_logit_gap": 0.0078125,
+    "baseline_logit": 15.6875,
+    "method_logit": 15.6796875,
+    "argmax_1tok_path": 5066,
+    "argmax_5tok_path": 5066
+  },
+  {
+    "method": "draft-k4",
+    "question_id": 544,
+    "category": "rag",
+    "diverge_at": 112,
+    "baseline_len": 147,
+    "method_len": 162,
+    "baseline_tok": 9521,
+    "method_tok": 3728,
+    "teacher_forced_top2": [
+      9521,
+      3728
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 23.53125,
+    "method_logit": 23.515625,
+    "argmax_1tok_path": 9521,
+    "argmax_5tok_path": 9521
+  },
+  {
+    "method": "draft-k6",
+    "question_id": 93,
+    "category": "multi_turn",
+    "diverge_at": 18,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 803,
+    "method_tok": 311,
+    "teacher_forced_top2": [
+      803,
+      311
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 30.96875,
+    "method_logit": 30.953125,
+    "argmax_1tok_path": 803,
+    "argmax_5tok_path": 803
+  },
+  {
+    "method": "draft-k6",
+    "question_id": 282,
+    "category": "summarization",
+    "diverge_at": 90,
+    "baseline_len": 209,
+    "method_len": 209,
+    "baseline_tok": 10457,
+    "method_tok": 1730,
+    "teacher_forced_top2": [
+      10457,
+      1730
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 25.0,
+    "method_logit": 24.984375,
+    "argmax_1tok_path": 10457,
+    "argmax_5tok_path": 10457
+  },
+  {
+    "method": "draft-k6",
+    "question_id": 334,
+    "category": "qa",
+    "diverge_at": 70,
+    "baseline_len": 177,
+    "method_len": 163,
+    "baseline_tok": 38934,
+    "method_tok": 362,
+    "teacher_forced_top2": [
+      38934,
+      362
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 12.765625,
+    "method_logit": 12.75,
+    "argmax_1tok_path": 38934,
+    "argmax_5tok_path": 38934
+  },
+  {
+    "method": "draft-k6",
+    "question_id": 544,
+    "category": "rag",
+    "diverge_at": 112,
+    "baseline_len": 147,
+    "method_len": 162,
+    "baseline_tok": 9521,
+    "method_tok": 3728,
+    "teacher_forced_top2": [
+      9521,
+      3728
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 23.53125,
+    "method_logit": 23.515625,
+    "argmax_1tok_path": 9521,
+    "argmax_5tok_path": 9521
+  },
+  {
+    "method": "draft1.5b-k4",
+    "question_id": 126,
+    "category": "multi_turn",
+    "diverge_at": 92,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 16658,
+    "method_tok": 22553,
+    "teacher_forced_top2": [
+      22553,
+      16658
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 25.78125,
+    "method_logit": 25.796875,
+    "argmax_1tok_path": 16658,
+    "argmax_5tok_path": 16658
+  },
+  {
+    "method": "draft1.5b-k4",
+    "question_id": 93,
+    "category": "multi_turn",
+    "diverge_at": 18,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 803,
+    "method_tok": 311,
+    "teacher_forced_top2": [
+      803,
+      311
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 30.96875,
+    "method_logit": 30.953125,
+    "argmax_1tok_path": 803,
+    "argmax_5tok_path": 803
+  },
+  {
+    "method": "draft1.5b-k4",
+    "question_id": 334,
+    "category": "qa",
+    "diverge_at": 70,
+    "baseline_len": 177,
+    "method_len": 163,
+    "baseline_tok": 38934,
+    "method_tok": 362,
+    "teacher_forced_top2": [
+      38934,
+      362
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 12.765625,
+    "method_logit": 12.75,
+    "argmax_1tok_path": 38934,
+    "argmax_5tok_path": 38934
+  },
+  {
+    "method": "draft1.5b-k4",
+    "question_id": 374,
+    "category": "qa",
+    "diverge_at": 44,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 821,
+    "method_tok": 4024,
+    "teacher_forced_top2": [
+      821,
+      4024
+    ],
+    "top2_logit_gap": 0.078125,
+    "baseline_logit": 18.140625,
+    "method_logit": 18.0625,
+    "argmax_1tok_path": 821,
+    "argmax_5tok_path": 821
+  },
+  {
+    "method": "draft1.5b-k4",
+    "question_id": 544,
+    "category": "rag",
+    "diverge_at": 112,
+    "baseline_len": 147,
+    "method_len": 162,
+    "baseline_tok": 9521,
+    "method_tok": 3728,
+    "teacher_forced_top2": [
+      9521,
+      3728
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 23.53125,
+    "method_logit": 23.515625,
+    "argmax_1tok_path": 9521,
+    "argmax_5tok_path": 9521
+  },
+  {
+    "method": "hybrid-adaptive",
+    "question_id": 93,
+    "category": "multi_turn",
+    "diverge_at": 18,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 803,
+    "method_tok": 311,
+    "teacher_forced_top2": [
+      803,
+      311
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 30.96875,
+    "method_logit": 30.953125,
+    "argmax_1tok_path": 803,
+    "argmax_5tok_path": 803
+  },
+  {
+    "method": "hybrid-adaptive",
+    "question_id": 544,
+    "category": "rag",
+    "diverge_at": 112,
+    "baseline_len": 147,
+    "method_len": 162,
+    "baseline_tok": 9521,
+    "method_tok": 3728,
+    "teacher_forced_top2": [
+      9521,
+      3728
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 23.53125,
+    "method_logit": 23.515625,
+    "argmax_1tok_path": 9521,
+    "argmax_5tok_path": 9521
+  },
+  {
+    "method": "hybrid-k4",
+    "question_id": 126,
+    "category": "multi_turn",
+    "diverge_at": 160,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 374,
+    "method_tok": 594,
+    "teacher_forced_top2": [
+      594,
+      374
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 25.125,
+    "method_logit": 25.140625,
+    "argmax_1tok_path": 374,
+    "argmax_5tok_path": 374
+  },
+  {
+    "method": "hybrid-k4",
+    "question_id": 93,
+    "category": "multi_turn",
+    "diverge_at": 18,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 803,
+    "method_tok": 311,
+    "teacher_forced_top2": [
+      803,
+      311
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 30.96875,
+    "method_logit": 30.953125,
+    "argmax_1tok_path": 803,
+    "argmax_5tok_path": 803
+  },
+  {
+    "method": "hybrid-k4",
+    "question_id": 348,
+    "category": "qa",
+    "diverge_at": 23,
+    "baseline_len": 43,
+    "method_len": 75,
+    "baseline_tok": 220,
+    "method_tok": 22375,
+    "teacher_forced_top2": [
+      220,
+      22375
+    ],
+    "top2_logit_gap": 0.0,
+    "baseline_logit": 25.671875,
+    "method_logit": 25.671875,
+    "argmax_1tok_path": 220,
+    "argmax_5tok_path": 220
+  },
+  {
+    "method": "hybrid-k4",
+    "question_id": 374,
+    "category": "qa",
+    "diverge_at": 44,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 821,
+    "method_tok": 4024,
+    "teacher_forced_top2": [
+      821,
+      4024
+    ],
+    "top2_logit_gap": 0.078125,
+    "baseline_logit": 18.140625,
+    "method_logit": 18.0625,
+    "argmax_1tok_path": 821,
+    "argmax_5tok_path": 821
+  },
+  {
+    "method": "hybrid-k4",
+    "question_id": 551,
+    "category": "rag",
+    "diverge_at": 156,
+    "baseline_len": 208,
+    "method_len": 235,
+    "baseline_tok": 576,
+    "method_tok": 4354,
+    "teacher_forced_top2": [
+      4354,
+      576
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 27.734375,
+    "method_logit": 27.75,
+    "argmax_1tok_path": 576,
+    "argmax_5tok_path": 4354
+  },
+  {
+    "method": "mlxlm-draft-k4",
+    "question_id": 126,
+    "category": "multi_turn",
+    "diverge_at": 92,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 16658,
+    "method_tok": 22553,
+    "teacher_forced_top2": [
+      22553,
+      16658
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 25.78125,
+    "method_logit": 25.796875,
+    "argmax_1tok_path": 16658,
+    "argmax_5tok_path": 16658
+  },
+  {
+    "method": "mlxlm-draft-k4",
+    "question_id": 93,
+    "category": "multi_turn",
+    "diverge_at": 18,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 803,
+    "method_tok": 311,
+    "teacher_forced_top2": [
+      803,
+      311
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 30.96875,
+    "method_logit": 30.953125,
+    "argmax_1tok_path": 803,
+    "argmax_5tok_path": 803
+  },
+  {
+    "method": "mlxlm-draft-k4",
+    "question_id": 218,
+    "category": "translation",
+    "diverge_at": 37,
+    "baseline_len": 39,
+    "method_len": 39,
+    "baseline_tok": 14758,
+    "method_tok": 6042,
+    "teacher_forced_top2": [
+      14758,
+      6042
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 23.921875,
+    "method_logit": 23.90625,
+    "argmax_1tok_path": 14758,
+    "argmax_5tok_path": 6042
+  },
+  {
+    "method": "mlxlm-draft-k4",
+    "question_id": 348,
+    "category": "qa",
+    "diverge_at": 23,
+    "baseline_len": 43,
+    "method_len": 75,
+    "baseline_tok": 220,
+    "method_tok": 22375,
+    "teacher_forced_top2": [
+      220,
+      22375
+    ],
+    "top2_logit_gap": 0.0,
+    "baseline_logit": 25.671875,
+    "method_logit": 25.671875,
+    "argmax_1tok_path": 220,
+    "argmax_5tok_path": 220
+  },
+  {
+    "method": "mlxlm-draft-k4",
+    "question_id": 390,
+    "category": "qa",
+    "diverge_at": 117,
+    "baseline_len": 244,
+    "method_len": 222,
+    "baseline_tok": 5066,
+    "method_tok": 49,
+    "teacher_forced_top2": [
+      5066,
+      49
+    ],
+    "top2_logit_gap": 0.0078125,
+    "baseline_logit": 15.6875,
+    "method_logit": 15.6796875,
+    "argmax_1tok_path": 5066,
+    "argmax_5tok_path": 5066
+  },
+  {
+    "method": "mlxlm-draft-k4",
+    "question_id": 544,
+    "category": "rag",
+    "diverge_at": 111,
+    "baseline_len": 147,
+    "method_len": 169,
+    "baseline_tok": 1986,
+    "method_tok": 4416,
+    "teacher_forced_top2": [
+      1986,
+      4416
+    ],
+    "top2_logit_gap": 0.0,
+    "baseline_logit": 25.671875,
+    "method_logit": 25.671875,
+    "argmax_1tok_path": 1986,
+    "argmax_5tok_path": 1986
+  },
+  {
+    "method": "pld-k2",
+    "question_id": 143,
+    "category": "multi_turn",
+    "diverge_at": 141,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 57816,
+    "method_tok": 16609,
+    "teacher_forced_top2": [
+      57816,
+      16609
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 22.484375,
+    "method_logit": 22.46875,
+    "argmax_1tok_path": 57816,
+    "argmax_5tok_path": 57816
+  },
+  {
+    "method": "pld-k2",
+    "question_id": 334,
+    "category": "qa",
+    "diverge_at": 70,
+    "baseline_len": 177,
+    "method_len": 163,
+    "baseline_tok": 38934,
+    "method_tok": 362,
+    "teacher_forced_top2": [
+      38934,
+      362
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 12.765625,
+    "method_logit": 12.75,
+    "argmax_1tok_path": 38934,
+    "argmax_5tok_path": 38934
+  },
+  {
+    "method": "pld-k2",
+    "question_id": 544,
+    "category": "rag",
+    "diverge_at": 111,
+    "baseline_len": 147,
+    "method_len": 169,
+    "baseline_tok": 1986,
+    "method_tok": 4416,
+    "teacher_forced_top2": [
+      1986,
+      4416
+    ],
+    "top2_logit_gap": 0.0,
+    "baseline_logit": 25.671875,
+    "method_logit": 25.671875,
+    "argmax_1tok_path": 1986,
+    "argmax_5tok_path": 1986
+  },
+  {
+    "method": "pld",
+    "question_id": 126,
+    "category": "multi_turn",
+    "diverge_at": 92,
+    "baseline_len": 256,
+    "method_len": 256,
+    "baseline_tok": 16658,
+    "method_tok": 22553,
+    "teacher_forced_top2": [
+      22553,
+      16658
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 25.78125,
+    "method_logit": 25.796875,
+    "argmax_1tok_path": 16658,
+    "argmax_5tok_path": 16658
+  },
+  {
+    "method": "pld",
+    "question_id": 218,
+    "category": "translation",
+    "diverge_at": 37,
+    "baseline_len": 39,
+    "method_len": 39,
+    "baseline_tok": 14758,
+    "method_tok": 6042,
+    "teacher_forced_top2": [
+      14758,
+      6042
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 23.921875,
+    "method_logit": 23.90625,
+    "argmax_1tok_path": 14758,
+    "argmax_5tok_path": 6042
+  },
+  {
+    "method": "pld",
+    "question_id": 551,
+    "category": "rag",
+    "diverge_at": 156,
+    "baseline_len": 208,
+    "method_len": 235,
+    "baseline_tok": 576,
+    "method_tok": 4354,
+    "teacher_forced_top2": [
+      4354,
+      576
+    ],
+    "top2_logit_gap": 0.015625,
+    "baseline_logit": 27.734375,
+    "method_logit": 27.75,
+    "argmax_1tok_path": 576,
+    "argmax_5tok_path": 4354
+  }
+]
