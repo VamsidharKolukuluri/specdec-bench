@@ -28,6 +28,8 @@ DRAFTS = {
 # name -> (kind, options). Every method is lossless under greedy decoding.
 METHODS: dict[str, tuple[str, dict]] = {
     "baseline": ("mlxlm_ar", {}),
+    # identical to baseline, run last: measures timing drift over the session
+    "baseline-repeat": ("mlxlm_ar", {}),
     "ar-engine": ("engine", {"drafter": None}),
     "mlxlm-draft-k4": ("mlxlm_spec", {"draft": "0.5b", "k": 4}),
     "draft-k2": ("engine", {"drafter": "model", "draft": "0.5b", "k": 2}),

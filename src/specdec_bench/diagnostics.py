@@ -87,6 +87,7 @@ def investigate(raw: Path, out: Path) -> None:
         for c in cases:
             prompt = chat_prompt(tok, qs[c["question_id"]]["prompt"])
             prefix = prompt + base[c["question_id"]]["output_ids"][: c["diverge_at"]]
+            # (a) one teacher-forced forward pass over the whole prefix
             logits = model(mx.array(prefix)[None])[0, -1].astype(mx.float32)
             top = mx.argsort(-logits)[:2].tolist()
             c["teacher_forced_top2"] = top
@@ -94,5 +95,22 @@ def investigate(raw: Path, out: Path) -> None:
             for key in ("baseline_tok", "method_tok"):
                 t = c[key]
                 c[key.replace("tok", "logit")] = float(logits[t]) if t is not None else None
+            # (b) the baseline's numerics: prefill the prompt, then 1 token per pass
+            # (c) a verify-like pass: same cache, but the last W tokens in ONE pass
+            c["argmax_1tok_path"] = _argmax_after(model, prompt, prefix, window=1)
+            c["argmax_5tok_path"] = _argmax_after(model, prompt, prefix, window=5)
             print(json.dumps(c))
     out.write_text(json.dumps(cases, indent=2))
+
+
+def _argmax_after(model, prompt: list[int], prefix: list[int], window: int) -> int:
+    """Argmax at the end of ``prefix``: prompt[:-1] is prefilled, the generated
+    part is fed one token per forward pass except the last ``window`` tokens,
+    which go in a single multi-token pass (as in speculative verification)."""
+    lm = CachedLM(model, make_prompt_cache)
+    lm.prefill(prompt[:-1])
+    rest = prefix[len(prompt) - 1 :]
+    head, tail = rest[: max(len(rest) - window, 0)], rest[max(len(rest) - window, 0) :]
+    for t in head:
+        mx.eval(lm.forward([t]))
+    return int(mx.argmax(lm.forward(tail)[-1]).item())
