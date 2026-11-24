@@ -64,8 +64,29 @@ def summarize(data: dict[str, list[dict]], n_boot: int) -> list[dict]:
                 "wall_s": tim,
                 "lossless": sum(r["output_ids"] == base[r["question_id"]]["output_ids"]
                                 for r in rs),
+                "k_hist": _sum_hist(rs), "by_source": _sum_sources(rs),
             })  # fmt: skip
     return rows
+
+
+def _sum_hist(rs: list[dict]) -> dict[str, int]:
+    """Verify steps per proposed draft length k, summed over prompts."""
+    h: dict[str, int] = {}
+    for r in rs:
+        for k, v in r.get("k_hist", {}).items():
+            h[str(k)] = h.get(str(k), 0) + v
+    return dict(sorted(h.items(), key=lambda kv: int(kv[0])))
+
+
+def _sum_sources(rs: list[dict]) -> dict[str, list[int]]:
+    """Draft source -> [verify steps, proposed, accepted], summed over prompts."""
+    out: dict[str, list[int]] = {}
+    for r in rs:
+        for src, v in r.get("by_source", {}).items():
+            a = out.setdefault(src, [0, 0, 0])
+            for i in range(3):
+                a[i] += v[i]
+    return out
 
 
 def _fmt(x, nd=2):
@@ -117,6 +138,24 @@ def markdown(rows: list[dict], env: dict, micro: dict | None) -> str:
             r = next((x for x in rows if x["method"] == meth and x["category"] == cat), None)
             cells.append(_fmt(r["tokens_per_step"]) if r else "")
         out.append(f"| {meth} | " + " | ".join(cells) + " |")
+    drafted = [r for r in ov if any(v[1] for v in r["by_source"].values())]
+    if drafted:
+        out += ["\n## Draft length and draft source (all prompts)\n",
+                "Share of verify steps by proposed draft length k, and per-source "
+                "acceptance (accepted / proposed draft tokens).\n",
+                "| method | k = 0 (no draft) | k = 1 | k = 2 | k = 3 | k = 4 | k ≥ 5 "
+                "| source: share of proposed tokens, acceptance |",
+                "|---|---:|---:|---:|---:|---:|---:|---|"]  # fmt: skip
+        for r in drafted:
+            h = r["k_hist"]
+            tot = sum(h.values())
+            cell = [f"{100 * h.get(str(k), 0) / tot:.1f}%" for k in (0, 1, 2, 3, 4)]
+            cell.append(f"{100 * sum(v for k, v in h.items() if int(k) >= 5) / tot:.1f}%")
+            srcs = {k: v for k, v in r["by_source"].items() if v[1] > 0}
+            prop = sum(v[1] for v in srcs.values())
+            src = "; ".join(f"{k}: {100 * v[1] / prop:.1f}%, {v[2] / v[1]:.2f}"
+                            for k, v in srcs.items())  # fmt: skip
+            out.append(f"| {r['method']} | " + " | ".join(cell) + f" | {src} |")
     if micro:
         out += ["\n## Target forward latency vs. tokens per pass (microbenchmark)\n",
                 "| context | " + " | ".join(f"L={L}" for L in range(1, micro["max_len"] + 1))

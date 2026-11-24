@@ -58,6 +58,22 @@ Speedup = method throughput / baseline throughput (sum of generated tokens / sum
 | adaptive | 2.42 | 1.92 | 1.95 | 1.92 | 2.84 | 2.17 |
 | hybrid-adaptive | 2.43 | 1.72 | 1.79 | 1.76 | 3.14 | 2.02 |
 
+## Draft length and draft source (all prompts)
+
+Share of verify steps by proposed draft length k, and per-source acceptance (accepted / proposed draft tokens).
+
+| method | k = 0 (no draft) | k = 1 | k = 2 | k = 3 | k = 4 | k ≥ 5 | source: share of proposed tokens, acceptance |
+|---|---:|---:|---:|---:|---:|---:|---|
+| draft-k2 | 0.1% | 0.2% | 99.8% | 0.0% | 0.0% | 0.0% | draft: 100.0%, 0.61 |
+| draft-k4 | 0.1% | 0.2% | 0.1% | 0.1% | 99.5% | 0.0% | draft: 100.0%, 0.46 |
+| draft-k6 | 0.2% | 0.0% | 0.1% | 0.1% | 0.0% | 99.6% | draft: 100.0%, 0.37 |
+| draft1.5b-k4 | 0.1% | 0.1% | 0.0% | 0.1% | 99.6% | 0.0% | draft: 100.0%, 0.56 |
+| pld | 41.6% | 0.1% | 0.5% | 2.0% | 1.2% | 54.5% | pld: 100.0%, 0.07 |
+| pld-k2 | 38.7% | 0.2% | 61.1% | 0.0% | 0.0% | 0.0% | pld: 100.0%, 0.24 |
+| hybrid-k4 | 0.1% | 0.1% | 0.1% | 0.1% | 78.9% | 20.6% | draft: 60.8%, 0.44; pld: 39.2%, 0.15 |
+| adaptive | 0.1% | 2.5% | 91.8% | 5.6% | 0.0% | 0.0% | draft: 100.0%, 0.62 |
+| hybrid-adaptive | 0.1% | 27.4% | 53.6% | 19.0% | 0.0% | 0.0% | draft: 87.0%, 0.64; pld: 13.0%, 0.41 |
+
 ## Target forward latency vs. tokens per pass (microbenchmark)
 
 | context | L=1 | L=2 | L=3 | L=4 | L=5 | L=6 | L=7 | L=8 | L=9 | L=10 | L=11 | L=12 | L=13 | L=14 | L=15 | L=16 |
