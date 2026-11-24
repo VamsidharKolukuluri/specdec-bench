@@ -5,10 +5,41 @@ methods for a 7B chat model running locally on a laptop GPU (Apple M3 Pro,
 18 GB unified memory), on the six task categories of
 [Spec-Bench](https://github.com/hemingkx/Spec-Bench).
 
-Every method is **lossless under greedy decoding** (the output token ids must
-equal plain autoregressive decoding), and this is checked per prompt, not assumed.
+Every method is designed to be **lossless under greedy decoding** (output token ids
+equal to plain autoregressive decoding). This is checked per prompt, not assumed,
+and the residual mismatches are diagnosed in [Losslessness](#losslessness).
 
-__RESULTS__
+## Results
+
+Apple M3 Pro (18 GB), mlx 0.32.4, mlx-lm 0.32.2; target Qwen2.5-7B-Instruct-4bit;
+48 Spec-Bench prompts (8 per category), greedy, 256 new tokens. Speedup is relative
+to mlx-lm's own pipelined autoregressive loop (25.3 tok/s), with a 95% paired-bootstrap CI.
+All numbers below are copied from [`results/summary.md`](results/summary.md),
+which `specdec-bench report` regenerates from the raw per-prompt files in `results/raw/`.
+
+| method | tok/s | speedup [95% CI] | τ | acceptance | peak mem (GB) | wall (s) | lossless |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| baseline | 25.3 | 1.00 [1.00, 1.00] | 1.00 | – | 4.70 | 288 | 48/48 |
+| baseline-repeat | 25.3 | 1.00 [1.00, 1.00] | 1.00 | – | 4.70 | 288 | 48/48 |
+| ar-engine | 24.6 | 0.97 [0.97, 0.98] | 0.99 | – | 4.70 | 296 | 48/48 |
+| mlxlm-draft-k4 | 31.2 | 1.23 [1.15, 1.33] | 2.87 | – | 4.85 | 235 | 42/48 |
+| draft-k2 | 36.4 | 1.44 [1.37, 1.53] | 2.20 | 0.61 | 5.28 | 201 | 46/48 |
+| draft-k4 | 30.4 | 1.20 [1.12, 1.30] | 2.82 | 0.46 | 5.28 | 241 | 41/48 |
+| draft-k6 | 24.1 | 0.95 [0.88, 1.04] | 3.16 | 0.37 | 5.28 | 302 | 44/48 |
+| draft1.5b-k4 | 27.1 | 1.07 [1.01, 1.15] | 3.20 | 0.56 | 5.74 | 269 | 43/48 |
+| pld | 15.6 | 0.62 [0.59, 0.64] | 1.37 | 0.07 | 4.70 | 470 | 45/48 |
+| pld-k2 | 29.3 | 1.16 [1.13, 1.19] | 1.28 | 0.24 | 4.70 | 249 | 45/48 |
+| hybrid-k4 | 26.4 | 1.04 [0.99, 1.11] | 2.67 | 0.33 | 5.28 | 279 | 43/48 |
+| adaptive | 36.5 | 1.44 [1.37, 1.53] | 2.23 | 0.62 | 5.28 | 200 | 46/48 |
+| hybrid-adaptive | 35.9 | 1.42 [1.35, 1.50] | 2.15 | 0.61 | 5.28 | 203 | 46/48 |
+
+τ = tokens generated per target forward pass. `baseline-repeat` is the baseline re-run
+at the end of the session (drift control: 1.00 [1.00, 1.00]).
+
+![speedup by category](results/speedup_by_category.png)
+
+Per-category tables, the draft-length distribution of the adaptive methods and the
+verify-latency microbenchmark are in [`results/summary.md`](results/summary.md).
 
 ## Problem
 
@@ -75,7 +106,64 @@ host-GPU sync.
 The idea is deliberately simple; the point is that the k that maximises speed
 depends on the measured verify-cost curve of the hardware, not just on acceptance.
 
-__FINDINGS__
+## Key findings
+
+1. **On this GPU, short drafts win.** A target forward pass costs about the same for
+   1–3 tokens (34–35 ms at a 512-token context) but 43 ms for 4, 56 ms for 5 and
+   108 ms for 9 tokens (`results/microbench.json`). So draft-k2 (1.44x) beats draft-k4
+   (1.20x) and draft-k6 (0.95x, slower than baseline), even though τ rises from 2.20 to
+   3.16. The usual GPU intuition that verifying more tokens is nearly free does not
+   hold here.
+
+   ![verify latency](results/verify_latency.png)
+
+2. **The cost-model adaptive drafter finds the best k without a sweep.** `adaptive`
+   (1.44x [1.37, 1.53], 36.5 tok/s) ties the best fixed draft length (draft-k2, 1.44x
+   [1.37, 1.53]) because it picks k = 2 on 91.8% of verify steps on its own. It beats
+   mlx-lm's built-in speculative decoding at k = 4 (`mlxlm-draft-k4`, 1.23x [1.15, 1.33],
+   31.2 tok/s) and this repo's draft-k4 (1.20x). It does **not** beat a well-tuned fixed k.
+   Its value is that it doesn't need a per-device sweep.
+
+3. **Negative result: prompt lookup does not help on this setup.** With 10-token
+   drafts, PLD is 0.62x (slower than baseline in every category): only 7% of its
+   draft tokens are accepted, and long verify passes are expensive (finding 1).
+   With 2-token drafts (`pld-k2`) it reaches 1.16x [1.13, 1.19] and needs no extra
+   memory (4.70 GB, same as baseline), but it is still below the 0.5B draft model.
+   The PLD/draft hybrids inherit this: `hybrid-k4` 1.04x, and the cost-aware
+   `hybrid-adaptive` 1.42x [1.35, 1.50], no better than `adaptive` alone. Its PLD drafts
+   (13.0% of proposed tokens) are accepted at 0.41 vs 0.64 for the draft model.
+4. **A bigger draft is not better.** The 1.5B draft raises acceptance (0.56 vs 0.46)
+   and τ (3.20 vs 2.82) over the 0.5B draft at k = 4, but its slower steps cut the
+   speedup to 1.07x [1.01, 1.15], and it uses 0.46 GB more memory (5.74 vs 5.28 GB peak).
+5. **Speedup depends heavily on the task.** For the best method, math reasoning gets
+   1.89x and multi-turn 1.65x, but summarization only 1.24x and RAG 1.30x
+   (`adaptive`, per-category table).
+6. **Engine overhead is small.** This repo's engine without a drafter (`ar-engine`)
+   runs at 0.97x of mlx-lm's pipelined loop, so the speedups are not an artefact of
+   a weak baseline.
+
+### Losslessness
+
+Under greedy decoding every method should reproduce the baseline token for token.
+Most do: 41–46 of 48 prompts match exactly for each speculative method, including
+mlx-lm's own implementation (42/48). `specdec-bench investigate` examined all 39
+mismatching (method, prompt) pairs (`results/mismatches.json`) and found:
+
+* All 39 divergences fall on just 11 prompts, and the same divergence point often
+  recurs across methods (e.g. one prompt diverges at the same token in 8 methods).
+* At every divergence the method's token is the target's **second-ranked** token,
+  with a top-2 logit gap of at most 0.078. In 37 of 39 cases the gap is ≤ 0.016,
+  about one float16 rounding step at these logit magnitudes (13–31), and in 5 it is exactly 0.
+* Re-running the baseline path (one token per forward pass) always reproduces the
+  baseline token (39/39). Feeding the last 5 tokens in one multi-token pass instead
+  flips the argmax in 5 of 39 cases.
+
+This is consistent with floating-point non-associativity: multi-token (verify)
+forward passes use different kernels and reduction orders than 1-token passes, so
+near-tied logits can flip. It is not consistent with an acceptance or rollback bug,
+which would not be confined to near-ties. After a flip, outputs diverge but stay
+fluent. The model-free unit tests check exact equivalence with a deterministic fake
+model, including KV-cache rollback.
 
 ## Reproduce
 
@@ -83,7 +171,7 @@ __FINDINGS__
 uv sync                                   # Python 3.12, mlx, mlx-lm (versions pinned in uv.lock)
 uv run pytest -q                          # model-free unit tests (fake model with a real KV-rollback contract)
 uv run specdec-bench microbench           # target/draft forward latency vs. tokens -> results/microbench.json
-N=8 ./scripts/run_all.sh                  # every method -> results/raw/<method>.jsonl (~1.5 h on an M3 Pro)
+N=8 ./scripts/run_all.sh                  # every method -> results/raw/<method>.jsonl (~1 h on an M3 Pro)
 uv run specdec-bench run --method draft-k4 --n-per-category 8   # or a single method
 uv run specdec-bench investigate          # diagnose any output mismatch vs. baseline
 uv run specdec-bench report               # tables + plots from results/ only (no model, no GPU)
@@ -103,6 +191,8 @@ draft source), the histogram of draft lengths and peak MLX memory.
   `mx.reset_peak_memory()` before every prompt.
 * Timed runs held an exclusive lock so that other GPU jobs on this (shared)
   machine did not run concurrently; see Limitations.
+* Drift control: the baseline is measured first and again last (`baseline-repeat`).
+  In the reported run they agree to 1.00 [1.00, 1.00].
 * Speedup is a throughput ratio (Σ tokens / Σ end-to-end seconds, including
   prefill of target and draft) with a **paired** percentile bootstrap over prompts.
 * Versions and hardware are recorded in `results/raw/*.env.json`.
@@ -121,8 +211,12 @@ draft source), the histogram of draft lengths and peak MLX memory.
 * One machine, one target model, greedy decoding only, batch size 1.
 * n = 8 per category gives wide per-category CIs; treat category-level differences
   smaller than the CI width as noise.
-* The machine was shared with other jobs. Timed runs were serialised with a lock,
-  but background processes could still perturb timings by a few percent.
+* The machine was shared with other jobs. A first full run was discarded: its
+  end-of-run baseline repeat was 1.43x faster than its initial baseline, because CPU-heavy
+  jobs from other projects were running during the first measurements. Its raw data and summary are
+  kept in `results/run1-contended/` for transparency, and no number in this README
+  comes from it. The reported run (`results/raw/`) was taken on an otherwise idle
+  machine, and its drift control is clean, but small perturbations cannot be ruled out.
 * The adaptive policy's latency model is measured once per run at a 512-token
   context; verify cost grows with context length (see microbenchmark), which the
   policy ignores.
