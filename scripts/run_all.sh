@@ -5,7 +5,7 @@
 set -euo pipefail
 N=${N:-8}
 MAX_NEW=${MAX_NEW:-256}
-METHODS=${METHODS:-"baseline draft-k4 pld hybrid-adaptive adaptive hybrid-k4 draft-k2 draft-k6 mlxlm-draft-k4 ar-engine draft1.5b-k4"}
+METHODS=${METHODS:-"baseline draft-k2 draft-k4 draft-k6 draft1.5b-k4 mlxlm-draft-k4 pld pld-k2 hybrid-k4 adaptive hybrid-adaptive ar-engine baseline-repeat"}
 for m in $METHODS; do
   if [[ -n "${BENCH_LOCK:-}" ]]; then
     until mkdir "$BENCH_LOCK" 2>/dev/null; do sleep 20; done
