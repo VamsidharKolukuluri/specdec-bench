@@ -37,6 +37,7 @@ METHODS: dict[str, tuple[str, dict]] = {
     "draft-k6": ("engine", {"drafter": "model", "draft": "0.5b", "k": 6}),
     "draft1.5b-k4": ("engine", {"drafter": "model", "draft": "1.5b", "k": 4}),
     "pld": ("engine", {"drafter": "pld", "k": 10, "max_ngram": 3, "min_ngram": 1}),
+    "pld-k2": ("engine", {"drafter": "pld", "k": 2, "max_ngram": 3, "min_ngram": 1}),
     "adaptive": ("engine", {"drafter": "adaptive", "draft": "0.5b"}),
     "hybrid-k4": ("engine", {"drafter": "hybrid", "draft": "0.5b", "k": 4}),
     "hybrid-adaptive": ("engine", {"drafter": "hybrid-adaptive", "draft": "0.5b"}),

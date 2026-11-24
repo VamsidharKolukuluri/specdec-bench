@@ -11,7 +11,7 @@ from .data import CATEGORIES
 
 ORDER = [
     "baseline", "baseline-repeat", "ar-engine", "mlxlm-draft-k4", "draft-k2", "draft-k4",
-    "draft-k6", "draft1.5b-k4", "pld", "hybrid-k4", "adaptive", "hybrid-adaptive",
+    "draft-k6", "draft1.5b-k4", "pld", "pld-k2", "hybrid-k4", "adaptive", "hybrid-adaptive",
 ]  # fmt: skip
 INK, MUTED, GRID, ACCENT = "#1f1f1e", "#6b6a63", "#e4e3de", "#2a78d6"
 NOVEL = {"adaptive", "hybrid-k4", "hybrid-adaptive"}
