@@ -174,7 +174,9 @@ mismatching (method, prompt) pairs (`results/mismatches.json`) and found:
 
 * All 39 divergences fall on just 11 prompts, and the same divergence point often
   recurs across methods (e.g. one prompt diverges at the same token in 8 methods).
-* At every divergence the method's token is the target's **second-ranked** token,
+* At every divergence the baseline's and the method's tokens are the target's **top two**
+  candidates in a teacher-forced pass (the method's token is ranked second in 32 of 39
+  cases and first in the other 7, where that pass itself breaks the tie the other way),
   with a top-2 logit gap of at most 0.078. In 37 of 39 cases the gap is ≤ 0.016,
   about one float16 rounding step at these logit magnitudes (13–31), and in 5 it is exactly 0.
 * Re-running the baseline path (one token per forward pass) always reproduces the
