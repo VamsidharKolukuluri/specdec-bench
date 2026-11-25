@@ -1,4 +1,4 @@
-"""Command-line entry point: ``specdec-bench {run,microbench,investigate,report}``."""
+"""Command-line entry point: ``specdec-bench {run,microbench,investigate,report,serve}``."""
 
 from __future__ import annotations
 
@@ -32,6 +32,14 @@ def main(argv: list[str] | None = None) -> None:
     rep.add_argument("--out", type=Path, default=RESULTS)
     rep.add_argument("--bootstrap", type=int, default=10000)
 
+    s = sub.add_parser("serve", help="build the static results page and serve it on localhost")
+    s.add_argument("--results", type=Path, default=RESULTS)
+    s.add_argument("--out", type=Path, default=Path("build/site"))
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8000, help="0 = any free port")
+    s.add_argument("--open", action="store_true", help="open the page in the default browser")
+    s.add_argument("--build-only", action="store_true", help="write index.html and exit")
+
     p.add_argument("--list-methods", action="store_true")
     a = p.parse_args(argv)
 
@@ -52,6 +60,13 @@ def main(argv: list[str] | None = None) -> None:
         from .report import report
 
         report(a.raw, a.out, a.bootstrap)
+    elif a.cmd == "serve":
+        from .site import build_site, serve
+
+        if a.build_only:
+            print(f"wrote {build_site(a.results, a.out)}")
+        else:
+            serve(a.results, a.out, a.host, a.port, a.open)
 
 
 if __name__ == "__main__":
