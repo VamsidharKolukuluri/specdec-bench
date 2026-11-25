@@ -41,6 +41,29 @@ at the end of the session (drift control: 1.00 [1.00, 1.00]).
 Per-category tables, the draft-length distribution of the adaptive methods and the
 verify-latency microbenchmark are in [`results/summary.md`](results/summary.md).
 
+## Results page
+
+An interactive page with the same numbers: overall speedup with 95% CIs, a per-category
+heatmap, τ and acceptance, the verify-latency curve and why k = 2 wins, the draft lengths the
+adaptive methods pick, every losslessness mismatch with its top-2 logit gap, the discarded run 1,
+and a per-prompt explorer. It is generated from the committed files in `results/` (and the prompt
+text in `data/question.jsonl`); nothing on it is typed in by hand, and no benchmark is re-run.
+
+```bash
+git clone https://github.com/VamsidharKolukuluri/specdec-bench.git
+cd specdec-bench
+uv sync
+uv run specdec-bench serve       # writes build/site/index.html and prints http://127.0.0.1:8000/
+```
+
+Open the printed URL; stop the server with Ctrl+C. Options: `--port 0` picks a free port if
+8000 is taken, `--open` opens the default browser, and `--build-only` just writes
+`build/site/index.html` (a single self-contained file that also works when opened directly).
+The page needs no network access: charts are inline SVG and there is no external CSS,
+JavaScript or font. It follows the system light/dark setting, with a toggle in the corner.
+
+![results page](docs/results-page.png)
+
 ## Problem
 
 Single-stream decoding of a 7B model on a laptop is memory-bandwidth bound:
@@ -175,6 +198,7 @@ N=8 ./scripts/run_all.sh                  # every method -> results/raw/<method>
 uv run specdec-bench run --method draft-k4 --n-per-category 8   # or a single method
 uv run specdec-bench investigate          # diagnose any output mismatch vs. baseline
 uv run specdec-bench report               # tables + plots from results/ only (no model, no GPU)
+uv run specdec-bench serve                # interactive results page on http://127.0.0.1:8000/
 ```
 
 Models download from the Hugging Face Hub on first use (~5.5 GB). `run` is
