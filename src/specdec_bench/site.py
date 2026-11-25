@@ -985,8 +985,8 @@ JS = r"""
 def render_page(d: dict) -> str:
     env = d["env"]
     sections = [
-        section_setup(d),
         section_overall(d),
+        section_setup(d),
         section_categories(d),
         section_tau(d),
         section_latency(d),
@@ -996,8 +996,8 @@ def render_page(d: dict) -> str:
         section_explorer(d),
     ]
     toc = [
-        ("setup", "Setup"),
         ("overall", "Overall"),
+        ("setup", "Setup"),
         ("categories", "Categories"),
         ("tau", "τ & acceptance"),
         ("latency", "Verify latency"),
