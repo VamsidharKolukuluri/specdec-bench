@@ -1,4 +1,4 @@
-"""Command-line entry point: ``specdec-bench {run,microbench,investigate,report,report-toolcall,serve}``."""
+"""Command-line entry point: ``specdec-bench <command>``; ``--help`` lists the commands."""
 
 from __future__ import annotations
 
@@ -41,6 +41,11 @@ def main(argv: list[str] | None = None) -> None:
     tc = sub.add_parser("report-toolcall", help="tool-call vs. prose study tables (no model)")
     tc.add_argument("--dir", type=Path, default=RESULTS / "toolcall")
     tc.add_argument("--bootstrap", type=int, default=10000)
+    tc.add_argument(
+        "--annotate",
+        action="store_true",
+        help="first decode the baseline outputs (loads the tokenizer, no GPU work)",
+    )
 
     s = sub.add_parser("serve", help="build the static results page and serve it on localhost")
     s.add_argument("--results", type=Path, default=RESULTS)
@@ -71,8 +76,14 @@ def main(argv: list[str] | None = None) -> None:
 
         report(a.raw, a.out, a.bootstrap)
     elif a.cmd == "report-toolcall":
-        from .toolcall import report_toolcall
+        from .toolcall import annotate, report_toolcall
 
+        if a.annotate:
+            from mlx_lm.utils import hf_repo_to_path, load_tokenizer
+
+            from .runner import TARGET
+
+            annotate(a.dir, load_tokenizer(hf_repo_to_path(TARGET)))
         report_toolcall(a.dir, a.bootstrap)
     elif a.cmd == "serve":
         from .site import build_site, serve

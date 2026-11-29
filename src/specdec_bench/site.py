@@ -67,6 +67,7 @@ def load_inputs(results: Path, questions_path: Path = DEFAULT_PATH) -> dict:
     micro_path = results / "microbench.json"
     mism_path = results / "mismatches.json"
     run1_path = results / "run1-contended" / "summary.json"
+    tc_path = results / "toolcall" / "summary.json"
     qs = {q["question_id"]: q for q in _jsonl(questions_path)}
     return {
         "summary": summary,
@@ -75,6 +76,7 @@ def load_inputs(results: Path, questions_path: Path = DEFAULT_PATH) -> dict:
         "micro": json.loads(micro_path.read_text()) if micro_path.exists() else None,
         "mismatches": json.loads(mism_path.read_text()) if mism_path.exists() else [],
         "run1": json.loads(run1_path.read_text()) if run1_path.exists() else None,
+        "toolcall": json.loads(tc_path.read_text()) if tc_path.exists() else None,
         "questions": qs,
     }
 
@@ -703,6 +705,121 @@ was taken on an otherwise idle machine; its baseline and repeat agree at
 {ci(r2r)}. The raw data of run 1 stays committed for transparency.</p></section>"""
 
 
+def _ci2(c: list[float], nd: int = 2) -> str:
+    return f"[{f2(c[0], nd)}, {f2(c[1], nd)}]"
+
+
+def section_toolcall(d: dict) -> str:
+    """Tool-call vs. prose study, read from results/toolcall/summary.json."""
+    tc = d.get("toolcall")
+    if not tc:
+        return ""
+    v = tc["verdict"]
+    prose = {r["method"]: r for r in tc["prose"]}
+    contrast = {r["method"]: r for r in tc["contrast"]}
+    trs, crs, srs = [], [], []
+    for r in tc["tool_call"]:
+        m = r["method"]
+        p = prose.get(m)
+        kind = "control" if m in CONTROLS else ""
+        cells = "".join(
+            f'<td data-k="{suite}-decode">{f2(x["decode_speedup"])} '
+            f'<span class="muted">{_ci2(x["decode_ci"])}</span></td>'
+            f'<td data-k="{suite}-e2e">{f2(x["speedup"])} '
+            f'<span class="muted">{_ci2(x["ci"])}</span></td>'
+            f'<td data-k="{suite}-tau">{f2(x["tokens_per_step"])}</td>'
+            f'<td data-k="{suite}-acc">{f2(x["acceptance"])}</td>'
+            f'<td data-k="{suite}-lossless">{x["lossless"]}/{x["n"]}</td>'
+            if x
+            else "<td>–</td>" * 5
+            for suite, x in (("tool", r), ("prose", p))
+        )
+        trs.append(
+            f'<tr data-method="{esc(m)}" class="{kind}"><th scope="row">{esc(m)}</th>{cells}</tr>'
+        )
+        c = contrast.get(m)
+        if c and m not in CONTROLS:
+            crs.append(
+                f'<tr data-method="{esc(m)}"><th scope="row">{esc(m)}</th>'
+                f'<td data-k="decode-ratio">{f2(c["decode_speedup_ratio"])} '
+                f'<span class="muted">{_ci2(c["decode_speedup_ratio_ci"])}</span></td>'
+                f'<td data-k="e2e-ratio">{f2(c["speedup_ratio"])} '
+                f'<span class="muted">{_ci2(c["speedup_ratio_ci"])}</span></td>'
+                f'<td data-k="acc-diff">{f2(c["acceptance_diff"])} '
+                f'<span class="muted">{_ci2(c["acceptance_diff_ci"])}</span></td>'
+                f'<td data-k="tau-ratio">{f2(c["tau_ratio"])}</td></tr>'
+            )
+        sp = tc["spans"].get(m)
+        if sp and sp["call"]["proposed"] + sp["text"]["proposed"] > 0:
+            srs.append(
+                f'<tr data-method="{esc(m)}"><th scope="row">{esc(m)}</th>'
+                f"<td>{sp['call']['tokens']}</td>"
+                f'<td data-k="call-share">{f2(sp["call"]["draft_supplied_share"])}</td>'
+                f'<td data-k="call-acc">{f2(sp["call"]["acceptance"])}</td>'
+                f"<td>{sp['text']['tokens']}</td>"
+                f'<td data-k="text-share">{f2(sp["text"]["draft_supplied_share"])}</td>'
+                f'<td data-k="text-acc">{f2(sp["text"]["acceptance"])}</td></tr>'
+            )
+    rule = ""
+    if "p1" in v:
+        p1, p2 = v["p1"], v["p2"]
+        rule = (
+            f"<ul><li><b>P1, predictability</b> (<code>{esc(p1['method'])}</code> acceptance, "
+            f"tool-call minus prose, needs ≥ +0.10): {f2(p1['acceptance_diff'])} "
+            f"{_ci2(p1['ci'])}, {'holds' if p1['holds'] else 'does not hold'}.</li>"
+            f"<li><b>P2, speed</b> (<code>{esc(p2['method'])}</code> decode-phase speedup, "
+            f"tool-call divided by prose, needs &gt; 1): {f2(p2['decode_speedup_ratio'])} "
+            f"{_ci2(p2['ci'])}, {'holds' if p2['holds'] else 'does not hold'}.</li></ul>"
+        )
+    t0, p0 = tc["tool_call"][0], tc["prose"][0]
+    mix = tc["output_mix"]
+    val = tc.get("validity")
+    valid = (
+        f'<p class="note">The baseline wrote {val["calls"]} calls in '
+        f"{val['prompts_with_call']} of {val['prompts']} outputs; {val['valid_json_calls']} "
+        f"parse as JSON with a name and arguments and {val['known_tool_calls']} of those name "
+        f"a tool that was offered. {val['hit_token_limit']} outputs hit the 256-token limit. "
+        f"No grammar constraint was used.</p>"
+        if val
+        else ""
+    )
+    return f"""<section id="toolcall"><h2>Tool calls vs. prose</h2>
+<p class="lede">Does speculative decoding pay off more when the model emits tool calls than
+when it writes prose? {t0["n"]} function-calling prompts (mean prompt
+{t0["mean_prompt_tokens"]:.0f} tokens, mean output {t0["mean_new_tokens"]:.0f}) against a
+prose control of {p0["n"]} Spec-Bench prompts run in the same session. The decision rule was
+committed before the runs (<code>docs/toolcall-study.md</code>).</p>
+<p class="verdict" id="toolcall-verdict"><b>Verdict: {esc(v["verdict"])}.</b></p>
+{rule}
+<div class="scroll"><table class="data" id="toolcall-table"><thead>
+<tr><th rowspan="2">method</th><th colspan="5">tool-call prompts</th>
+<th colspan="5">prose control</th></tr>
+<tr><th>decode speedup [95% CI]</th><th>end-to-end [95% CI]</th><th>τ</th><th>acceptance</th>
+<th>lossless</th><th>decode speedup [95% CI]</th><th>end-to-end [95% CI]</th><th>τ</th>
+<th>acceptance</th><th>lossless</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>
+<p class="note">Decode speedup leaves out the time to the first verify step, because the
+tool-call prompts are long and prompt processing would otherwise dominate their short outputs.
+End-to-end includes it, as in the main benchmark.</p>
+<h3>Tool-call relative to prose</h3>
+<div class="scroll"><table class="data" id="toolcall-contrast"><thead><tr><th>method</th>
+<th>decode speedup ratio [95% CI]</th><th>end-to-end speedup ratio [95% CI]</th>
+<th>acceptance difference [95% CI]</th><th>τ ratio</th></tr></thead>
+<tbody>{"".join(crs)}</tbody></table></div>
+<p class="note">Ratios above 1 and differences above 0 favour tool calls. The two prompt sets
+are resampled independently ({tc.get("bootstrap", 0):,} draws).</p>
+<h3>Inside the calls vs. free text (exploratory)</h3>
+<p>{mix["prompts_with_call"]} of {mix["prompts"]} baseline outputs contain a tool call, and
+{pct(mix["call_token_share"], 0)} of the generated tokens sit inside
+<code>&lt;tool_call&gt;</code> spans. Draft-supplied share is the fraction of output tokens that
+came from an accepted draft; for a fixed draft length k its ceiling is k/(k+1).</p>
+<div class="scroll"><table class="data" id="toolcall-spans"><thead><tr><th>method</th>
+<th>call tokens</th><th>draft-supplied share (call)</th><th>acceptance (call)</th>
+<th>text tokens</th><th>draft-supplied share (text)</th><th>acceptance (text)</th></tr></thead>
+<tbody>{"".join(srs)}</tbody></table></div>
+{valid}
+</section>"""
+
+
 def _first_diff(a: list[int], b: list[int]) -> int | None:
     for i, (x, y) in enumerate(zip(a, b, strict=False)):
         if x != y:
@@ -993,6 +1110,7 @@ def render_page(d: dict) -> str:
         section_draft_lengths(d),
         section_lossless(d),
         section_run1(d),
+        section_toolcall(d),
         section_explorer(d),
     ]
     toc = [
@@ -1004,6 +1122,7 @@ def render_page(d: dict) -> str:
         ("draft-lengths", "Draft lengths"),
         ("lossless", "Losslessness"),
         ("run1", "Run 1"),
+        *([("toolcall", "Tool calls")] if d.get("toolcall") else []),
         ("explorer", "Explorer"),
     ]
     nav = "".join(f'<a href="#{a}">{esc(t)}</a>' for a, t in toc)
