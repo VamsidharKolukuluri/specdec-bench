@@ -64,6 +64,72 @@ JavaScript or font. It follows the system light/dark setting, with a toggle in t
 
 ![results page](docs/results-page.png)
 
+## Tool calls vs. prose
+
+A follow-up question: agents spend much of their output on tool calls, which are JSON and
+should be easier to draft than prose. Does speculative decoding pay off more there?
+
+48 function-calling prompts (a seeded sample of
+[hermes-function-calling-v1](https://huggingface.co/datasets/NousResearch/hermes-function-calling-v1),
+Apache-2.0, rendered with Qwen2.5's own tool template) were run against a same-session prose
+control of 24 Spec-Bench prompts. The decision rule was committed before the runs
+([docs/toolcall-study.md](docs/toolcall-study.md)); the numbers are copied from
+[`results/toolcall/summary.md`](results/toolcall/summary.md), which
+`specdec-bench report-toolcall` regenerates from the raw files.
+
+| method | prompts | acceptance | τ | speedup, decode phase [95% CI] | speedup, end to end [95% CI] | lossless |
+|---|---|---:|---:|---:|---:|---:|
+| draft-k2 | tool calls | 0.95 | 2.86 | 2.00 [1.95, 2.05] | 1.41 [1.37, 1.44] | 48/48 |
+| draft-k2 | prose | 0.62 | 2.22 | 1.70 [1.56, 1.83] | 1.53 [1.40, 1.68] | 22/24 |
+| draft-k4 | tool calls | 0.92 | 4.60 | 1.99 [1.94, 2.05] | 1.43 [1.37, 1.49] | 47/48 |
+| draft-k4 | prose | 0.48 | 2.86 | 1.38 [1.23, 1.55] | 1.32 [1.19, 1.47] | 19/24 |
+| adaptive | tool calls | 0.94 | 3.67 | 2.15 [2.11, 2.19] | 1.46 [1.41, 1.51] | 48/48 |
+| adaptive | prose | 0.62 | 2.39 | 1.72 [1.59, 1.85] | 1.55 [1.43, 1.69] | 22/24 |
+
+**Verdict under the committed rule: supported**, with one large qualification.
+
+- **Tool calls are much easier to draft.** The 0.5B drafter's tokens are accepted 92 to 95%
+  of the time on tool calls against 48 to 62% on prose. The pre-set test (`draft-k4`
+  acceptance, tool calls minus prose) is +0.44 [0.37, 0.52].
+- **Decoding is faster by a wider margin.** Once the prompt is processed, `adaptive` runs
+  2.15x faster than plain decoding on tool calls and 1.72x on prose. The pre-set test (the
+  ratio of the two) is 1.25 [1.16, 1.35]. For `draft-k4` it is 1.44 [1.28, 1.63].
+- **End to end, there is no extra gain.** The tool-call prompts average 704 tokens (the tool
+  schemas) and their outputs 124, so prompt processing, which speculative decoding does not
+  speed up and which here runs for two models, takes a large share of the wall time. The
+  end-to-end speedup on tool calls is 1.41 to 1.46x, the same as or below prose (ratio for
+  `adaptive` 0.94 [0.86, 1.03]). Caching the tool-schema prefix across calls would remove
+  most of that cost; it was not tested here.
+- **Longer drafts stop losing.** On prose `draft-k4` is slower than `draft-k2`; on tool calls
+  they tie (1.99x and 2.00x), because 4-token drafts are now usually accepted in full.
+- **Almost everything the model wrote was a call.** All 48 outputs contain a tool call and
+  99% of the generated tokens sit inside `<tool_call>` spans, so there is too little free
+  text (about 80 tokens) to compare the two inside one output. 126 of the 130 calls parse as
+  JSON with a name and arguments; 4 outputs hit the 256-token limit.
+
+Limits: one 7B target and one 0.5B drafter on one laptop; single first-turn calls with long,
+argument-rich requests, not multi-step agent loops; greedy decoding with no grammar
+constraint. `draft-k6` and `pld-k2` were planned but not run, because the GPU session had to
+be cut short; neither is part of the decision rule. The machine was not idle during the
+session, and the drift control on the tool-call set is 0.96 [0.94, 0.98] (1.02 [0.99, 1.05]
+on prose), so the tool-call speedups carry a few percent of timing noise beyond their
+intervals. Acceptance and τ do not depend on timing.
+
+Prior work: workload-dependent acceptance is well known. Spec-Bench reports per-task
+speedups, and "Acceptance Dynamics Across Cognitive Domains in Speculative Decoding"
+([arXiv:2604.14682](https://arxiv.org/abs/2604.14682)) reports task type as a stronger
+predictor of acceptance than draft-tree depth. Combining speculative with
+grammar-guided decoding for function calls is implemented in serving stacks (see NVIDIA's
+[TensorRT-LLM write-up](https://nvidia.github.io/TensorRT-LLM/blogs/tech_blog/blog12_Combining_Guided_Decoding_and_Speculative_Decoding.html)).
+A short search did not find a published tool-call against prose measurement of acceptance
+and speedup, but it was not an exhaustive review, so this is a small measurement on one
+setup and not a claim of novelty.
+
+```bash
+./scripts/run_toolcall.sh                         # timed runs -> results/toolcall/{raw,prose-raw}/
+uv run specdec-bench report-toolcall --annotate   # tables + verdict (tokenizer only, no GPU)
+```
+
 ## Problem
 
 Single-stream decoding of a 7B model on a laptop is memory-bandwidth bound:

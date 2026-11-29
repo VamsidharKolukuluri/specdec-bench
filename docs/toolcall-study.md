@@ -69,3 +69,17 @@ whether the calls parse as JSON.
   models may emit and is not tested.
 - These are single first-turn tool calls with long, argument-rich requests; they are
   not multi-step agent loops with tool results in the context.
+
+## Deviation from this plan (added after the runs)
+
+`draft-k6` and `pld-k2` were not run. The GPU was needed for other work, so the session
+was cut to the five methods the decision rule depends on (`baseline`, `draft-k2`,
+`draft-k4`, `adaptive`, `baseline-repeat`). The cut was made while `draft-k4` was still
+running, before any contrast between the two prompt sets had been computed for
+`draft-k4` or `adaptive`. Neither dropped method enters the decision rule.
+
+The machine was not idle: another process was compiling during parts of the session
+(the load average and the top CPU users at the start of every run are in
+`results/toolcall/summary.json` under `machine_state`). The drift control on the
+tool-call set came out at 0.96, not 1.00, so read the tool-call speedups as
+accurate to a few percent, not to the width of their bootstrap intervals.

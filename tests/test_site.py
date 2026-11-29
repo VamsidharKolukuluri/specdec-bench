@@ -148,3 +148,54 @@ def test_server_serves_page(tmp_path):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+# ---- tool-call study section (results/toolcall/summary.json)
+
+TOOLCALL = json.loads((RESULTS / "toolcall" / "summary.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def tc_page(tmp_path_factory) -> str:
+    return build_site(RESULTS, tmp_path_factory.mktemp("site-tc")).read_text(encoding="utf-8")
+
+
+def test_page_without_toolcall_results_has_no_toolcall_section(page):
+    assert 'id="toolcall"' not in page
+
+
+def test_toolcall_tables_match_summary(tc_page):
+    assert f"<b>Verdict: {TOOLCALL['verdict']['verdict']}.</b>" in tc_page
+    table = block(tc_page, "toolcall-table")
+    prose = {r["method"]: r for r in TOOLCALL["prose"]}
+    assert len(re.findall(r"<tr data-method=", table)) == len(TOOLCALL["tool_call"])
+    for r in TOOLCALL["tool_call"]:
+        cells = tr(table, r["method"])
+        for suite, x in (("tool", r), ("prose", prose[r["method"]])):
+            assert f'data-k="{suite}-decode">{f2(x["decode_speedup"])} ' in cells
+            assert f'data-k="{suite}-e2e">{f2(x["speedup"])} ' in cells
+            assert f'data-k="{suite}-tau">{f2(x["tokens_per_step"])}<' in cells
+            assert f'data-k="{suite}-acc">{f2(x["acceptance"])}<' in cells
+            assert f'data-k="{suite}-lossless">{x["lossless"]}/{x["n"]}<' in cells
+    contrast = block(tc_page, "toolcall-contrast")
+    for c in TOOLCALL["contrast"]:
+        if c["method"].startswith("baseline"):
+            continue
+        cells = tr(contrast, c["method"])
+        assert f'data-k="decode-ratio">{f2(c["decode_speedup_ratio"])} ' in cells
+        assert f'data-k="acc-diff">{f2(c["acceptance_diff"])} ' in cells
+
+
+def test_toolcall_summary_is_what_the_report_computes():
+    """summary.json is regenerated from the committed raw files, not edited by hand."""
+    from specdec_bench.report import load_raw
+    from specdec_bench.toolcall import analyse
+
+    d = RESULTS / "toolcall"
+    fresh = analyse(load_raw(d / "raw"), load_raw(d / "prose-raw"), TOOLCALL["bootstrap"])
+
+    def norm(x):  # NaN (no drafts for the baselines) never equals itself
+        return json.dumps(x, sort_keys=True)
+
+    for key in ("tool_call", "prose", "contrast", "verdict", "spans", "output_mix"):
+        assert norm(fresh[key]) == norm(TOOLCALL[key]), key
