@@ -46,7 +46,8 @@ verify-latency microbenchmark are in [`results/summary.md`](results/summary.md).
 An interactive page with the same numbers: overall speedup with 95% CIs, a per-category
 heatmap, τ and acceptance, the verify-latency curve and why k = 2 wins, the draft lengths the
 adaptive methods pick, every losslessness mismatch with its top-2 logit gap, the discarded run 1,
-and a per-prompt explorer. It is generated from the committed files in `results/` (and the prompt
+a per-prompt explorer, and the tool-call study below (the screenshot predates that section).
+It is generated from the committed files in `results/` (and the prompt
 text in `data/question.jsonl`); nothing on it is typed in by hand, and no benchmark is re-run.
 
 ```bash
