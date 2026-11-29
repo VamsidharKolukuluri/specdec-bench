@@ -130,6 +130,9 @@ class GenStats:
     accepted: int = 0
     by_source: dict[str, list[int]] = field(default_factory=dict)  # src -> [steps, prop, acc]
     k_hist: dict[int, int] = field(default_factory=dict)
+    # one [proposed, accepted] pair per verify step, in order; a step emits accepted + 1
+    # tokens (fewer only when it is cut by EOS), so this maps drafts to output positions
+    step_log: list[list[int]] = field(default_factory=list)
     prefill_s: float = 0.0
     ttft_s: float = 0.0
     total_s: float = 0.0
@@ -187,6 +190,7 @@ class SpecEngine:
             s[1] += len(draft_l)
             s[2] += n
             st.k_hist[len(draft_l)] = st.k_hist.get(len(draft_l), 0) + 1
+            st.step_log.append([len(draft_l), n])
             if self.drafter is not None and draft_l:
                 self.drafter.observe(src, len(draft_l), n)
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.metadata as md
 import json
+import os
 import platform
 import statistics
 import subprocess
@@ -15,7 +16,7 @@ from mlx_lm import load
 from mlx_lm.generate import generate_step, speculative_generate_step
 from mlx_lm.models.cache import make_prompt_cache
 
-from .data import load_questions, select_subset
+from .data import SUITES, load_questions, load_toolcall, select_subset
 from .drafters import AdaptiveModelDrafter, HybridDrafter, ModelDrafter, PromptLookupDrafter
 from .engine import CachedLM, GenStats, SpecEngine
 
@@ -68,11 +69,25 @@ def env_info() -> dict:
     }
 
 
-def chat_prompt(tokenizer, text: str) -> list[int]:
+def chat_prompt(tokenizer, text: str, tools: list[dict] | None = None) -> list[int]:
+    """Chat-template the request. With ``tools``, the model's own tool template is used
+    (for Qwen2.5: schemas in the system turn, calls emitted inside <tool_call> tags)."""
+    kw = {"tools": tools} if tools else {}
     ids = tokenizer.apply_chat_template(
-        [{"role": "user", "content": text}], add_generation_prompt=True, tokenize=True
+        [{"role": "user", "content": text}], add_generation_prompt=True, tokenize=True, **kw
     )
     return list(ids)
+
+
+def machine_state() -> dict:
+    """What else was running when the timing started (load average, top CPU users)."""
+    ps = subprocess.run(
+        ["ps", "-Arco", "pcpu,comm"], capture_output=True, text=True
+    ).stdout.splitlines()[1:6]
+    return {
+        "loadavg_1m": round(os.getloadavg()[0], 2),
+        "top_cpu": [" ".join(line.split()) for line in ps],
+    }
 
 
 def _mlxlm_ar(model, prompt, max_new, eos) -> GenStats:
@@ -197,13 +212,19 @@ def run(
     out_dir: Path,
     seed: int = 0,
     limit: int | None = None,
+    suite: str = "specbench",
 ) -> Path:
+    if suite not in SUITES:
+        raise SystemExit(f"unknown suite {suite!r}; choose from {SUITES}")
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{method}.jsonl"
     done = set()
     if out_path.exists():
         done = {json.loads(line)["question_id"] for line in out_path.open()}
-    qs = select_subset(load_questions(), n_per_category, seed)
+    if suite == "toolcall":
+        qs = load_toolcall()
+    else:
+        qs = select_subset(load_questions(), n_per_category, seed)
     if limit:
         qs = qs[:limit]
     todo = [q for q in qs if q["question_id"] not in done]
@@ -221,13 +242,15 @@ def run(
             "max_new_tokens": max_new,
             "n_per_category": n_per_category,
             "seed": seed,
+            "suite": suite,
+            "machine_state": machine_state(),
         }
         | r.meta
     )
     (out_dir / f"{method}.env.json").write_text(json.dumps(env, indent=2))
     with out_path.open("a") as f:
         for i, q in enumerate(todo):
-            prompt = chat_prompt(r.tok, q["prompt"])
+            prompt = chat_prompt(r.tok, q["prompt"], q.get("tools"))
             mx.clear_cache()
             mx.reset_peak_memory()
             st = r.generate(prompt, max_new)
@@ -247,6 +270,7 @@ def run(
                 "accepted": st.accepted,
                 "by_source": st.by_source,
                 "k_hist": {str(k): v for k, v in sorted(st.k_hist.items())},
+                "step_log": st.step_log,
                 "peak_mem_gb": peak / 2**30,
                 "output_ids": st.tokens,
             }

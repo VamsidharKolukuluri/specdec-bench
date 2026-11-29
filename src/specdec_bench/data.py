@@ -24,6 +24,8 @@ MT_BENCH_SUBCATS = {
 }
 CATEGORIES = ["multi_turn", "translation", "summarization", "qa", "math_reasoning", "rag"]
 DEFAULT_PATH = Path(__file__).resolve().parents[2] / "data" / "question.jsonl"
+TOOLCALL_PATH = DEFAULT_PATH.with_name("toolcall.jsonl")
+SUITES = ("specbench", "toolcall")
 
 
 def spec_bench_category(raw: str) -> str:
@@ -61,3 +63,9 @@ def select_subset(questions: list[dict], n_per_category: int, seed: int = 0) -> 
                 }
             )
     return out
+
+
+def load_toolcall(path: Path | str = TOOLCALL_PATH) -> list[dict]:
+    """The tool-call prompt set: tool schemas plus one user request per prompt
+    (built by ``scripts/build_toolcall_set.py``; provenance in data/README.md)."""
+    return load_questions(path)
